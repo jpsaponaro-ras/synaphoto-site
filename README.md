@@ -57,7 +57,13 @@ Pages project → **Custom domains → Set up a custom domain** → `synaphoto.c
 
 ### 3. Email forwarding
 
-The MX and SPF records survived the nameserver change, but Namecheap's Email Forwarding panel only manages domains on Namecheap DNS — so **test it**: in Namecheap → Domain → Email Forwarding make sure the aliases exist with a destination inbox, then send a real test email to `support@synaphoto.com` and confirm it arrives. If forwarding has stopped, either set up Cloudflare **Email Routing** (free; dashboard → Email → Email Routing → enable → it replaces the MX records with Cloudflare's own and routes `support@` / `privacy@` / `security@` to your inbox), or point MX back at `eforward1–5.registrar-servers.com` in Cloudflare DNS if Namecheap still holds the config. Check, don't guess, before launch.
+**Decision: Cloudflare Email Routing** (free, included in every Cloudflare zone). The old Namecheap `eforward` MX/SPF records survived the nameserver move, but Namecheap's Email Forwarding panel only manages domains on Namecheap DNS, so those aliases are effectively orphaned. Enabling Email Routing replaces the MX (and adds Cloudflare's SPF TXT) with Cloudflare's own in one step.
+
+1. Dashboard → zone `synaphoto.com` → **Email → Email Routing → Get started**.
+2. Add a **destination address** (your personal inbox) and click the verification link that arrives in that inbox.
+3. **Enable Email Routing** — accept the prompt to delete the conflicting `eforward*` MX records. Cloudflare writes its own MX + SPF TXT. (No manual DNS edits; nothing else on the zone uses the old records.)
+4. **Routing rules → Custom addresses**: create `support@synaphoto.com`, `privacy@synaphoto.com`, `security@synaphoto.com` (+ `hello@synaphoto.com` optional), each with action *Send to → your destination inbox*. Leave catch-all off.
+5. Send a real test to `support@synaphoto.com` and confirm it lands in the destination inbox; check `dns.google` shows the new MX (`*.mx.cloudflare.net` style) and the SPF TXT. Check, don't guess, before launch.
 
 Aliases needed: `support@synaphoto.com`, `privacy@synaphoto.com`, `security@synaphoto.com` (+ `hello@synaphoto.com` optional).
 
@@ -76,7 +82,14 @@ Current results at the time of writing:
 - No `@font-face`, no `url()` in CSS, no Google Fonts, no CDN scripts; the JS bundle is Next.js/React runtime only.
 - Placeholders: 13 unique markers (table below).
 
-Manual checks still to run in a real browser before launch: Lighthouse ≥ 95 on all four categories for `/`, `/privacy/`, `/support/` (preview `out/` with `npx serve out` or the deployed site); visual pass at 360 / 768 / 1280 px; keyboard pass (skip link, tab order, accordion buttons with `aria-expanded`).
+Browser checks — **run and passed on 2026-12-25** against `out/` served locally (`http://127.0.0.1:4173`), headless Chrome (Lighthouse mobile preset):
+
+- Lighthouse: `/` **95 / 100 / 100 / 100**; `/privacy/` **100 / 100 / 100 / 100**; `/support/` **100 / 100 / 100 / 100** (performance / accessibility / best practices / SEO). All ≥ 95.
+- Layout probe at 360 / 768 / 1280 / 1440 px on all three pages: no horizontal overflow, no element past the viewport edge, 0 console errors, 0 failed requests, no cookies, no localStorage/sessionStorage. H1 28px mobile → 54px desktop on `/`. Only sub-44px targets are inline text links (24–27px tall; WCAG 2.5.8 AA needs 24px); every button/CTA is ≥ 44px.
+- Visual pass (screenshots reviewed at 360 and 1280): hero, promise card, pipeline row, key hierarchy, feature cards + status pills, asking section with phone mock, footer, privacy change-log table (scrolls inside its own wrapper on mobile). Scroll-reveal settles at opacity 1; content stays visible without JS and under `prefers-reduced-motion`.
+- Keyboard pass: first Tab focuses the visible "Skip to content" link (2px sky focus ring) and Enter moves to `#main`; all 11 FAQ accordions toggle with Enter (open) and Space (close), `aria-expanded` flips, `aria-controls` panel becomes visible.
+
+Re-run these after deploying, against the live HTTPS URL.
 
 ## Design tokens (`styles/tokens.css`)
 
