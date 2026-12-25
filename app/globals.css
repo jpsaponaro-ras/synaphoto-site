@@ -1,0 +1,104 @@
+@import "../styles/tokens.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--ink-900);
+    color: var(--text-200);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--text-100);
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  /* 2px sky focus ring, offset 2px, on every interactive element */
+  :focus-visible {
+    outline: 2px solid var(--sky-300);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--blue-700);
+    color: var(--text-100);
+  }
+}
+
+@layer components {
+  /* Kicker: 11px / 700 / 2px tracking / uppercase / sky-300 */
+  .kicker {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--sky-300);
+  }
+
+  /*
+   * Section label: 12px / 700 / 1.2px tracking / uppercase.
+   * Uses --text-400 for the text so it passes AA at 12px on --ink-900;
+   * --text-500 is reserved for non-text marks (dots, rules, borders).
+   */
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--text-400);
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Scroll reveal: 180ms ease-out fade + 6px rise. Armed by JS only. */
+  .reveal {
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 180ms ease-out,
+      transform 180ms ease-out;
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
