@@ -33,7 +33,7 @@ The static site is `out/`: `index.html`, `privacy/index.html`, `support/index.ht
 - Nameservers: `aida.ns.cloudflare.com`, `brady.ns.cloudflare.com` (the domain now uses Cloudflare DNS).
 - **Hosting: deployed.** Pages project `synaphoto` (account `502018438031dedf61507a29f598878b`), direct upload of `out/` (33 files), production URL `https://synaphoto.pages.dev`.
 - **Custom domains: live.** `synaphoto.com` and `www.synaphoto.com` both attached to the Pages project and serving 200 over HTTPS (`/`, `/privacy/`, `/support/`, `robots.txt`, `sitemap.xml` verified from outside). DNS: proxied `CNAME @ → synaphoto.pages.dev` and `CNAME www → synaphoto.pages.dev` (created via DNS API; Pages did not auto-create them). Apex CNAME flattening handles `@`.
-- **MX/SPF: still the old Namecheap pair** — `eforward1–5.registrar-servers.com` MX (10/10/10/15/20) and TXT SPF `v=spf1 include:spf.efwd.registrar-servers.com ~all`. They get replaced when Email Routing is enabled (see §3; currently **pending**: the deploy token lacked `Zone Settings: Edit` and `Account → Email Routing Addresses: Edit`).
+- **Email Routing: enabled** (2026-12-25, done in the dashboard; destination `jpsaponaro@gmail.com` verified). The dead Namecheap `eforward*` MX records were deleted. Live DNS: MX `route1/2/3.mx.cloudflare.net` (priorities 7/81/31), SPF TXT `v=spf1 include:_spf.mx.cloudflare.net ~all`, DKIM TXT `cf2024-1._domainkey`, DMARC TXT `_dmarc` = `v=DMARC1; p=reject;` (all three TXT records written by Cloudflare). Routing rules (created via API): `support@`, `privacy@`, `security@`, `hello@` → forward to `jpsaponaro@gmail.com`; catch-all disabled (drop).
 - Optional `www → apex` 301 redirect rule not yet created (needs `Zone → Rulesets: Edit`); both hostnames serve the same Pages deployment until then.
 
 Because DNS lives on Cloudflare, **Cloudflare Pages** is the host: apex CNAME flattening works there (it did not on Namecheap DNS), and Pages Free includes unlimited static requests, 500 builds/month, 100 custom domains per project.
@@ -56,9 +56,11 @@ Option B — Git integration (auto-deploy on every push):
 
 Pages project → **Custom domains → Set up a custom domain** → `synaphoto.com`. Because the zone is on Cloudflare, Pages creates the proxied apex CNAME automatically (that is the piece Namecheap DNS could not do). Then add `www.synaphoto.com` the same way. Do **not** hand-create A/CNAME records for `@` or `www` — Pages adds and manages its own. SSL certificates provision automatically. Optional: a Redirect Rule in the zone sending `www.synaphoto.com/*` → `https://synaphoto.com/$1` (301) so only the apex is canonical.
 
-### 3. Email forwarding
+### 3. Email forwarding — Cloudflare Email Routing (done 2026-12-25)
 
-**Decision: Cloudflare Email Routing** (free, included in every Cloudflare zone). The old Namecheap `eforward` MX/SPF records survived the nameserver move, but Namecheap's Email Forwarding panel only manages domains on Namecheap DNS, so those aliases are effectively orphaned. Enabling Email Routing replaces the MX (and adds Cloudflare's SPF TXT) with Cloudflare's own in one step.
+**Done: Cloudflare Email Routing is enabled**, destination `jpsaponaro@gmail.com` verified, the four rules (`support@`, `privacy@`, `security@`, `hello@`) created. The steps below are kept as the record of how it is done (and for re-setup if the zone is ever rebuilt). Namecheap's Email Forwarding is unusable here: their KB limits it to domains on BasicDNS/PremiumDNS/FreeDNS, and this zone uses Cloudflare nameservers.
+
+**Why Cloudflare Email Routing** (free, included in every Cloudflare zone): the old Namecheap `eforward` MX/SPF records survived the nameserver move, but the aliases behind them could no longer be managed or updated. Enabling Email Routing replaces the MX (and adds Cloudflare's SPF/DKIM/DMARC TXT records) with Cloudflare's own in one step.
 
 1. Dashboard → zone `synaphoto.com` → **Email → Email Routing → Get started**.
 2. Add a **destination address** (your personal inbox) and click the verification link that arrives in that inbox.
