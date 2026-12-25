@@ -28,12 +28,13 @@ The static site is `out/`: `index.html`, `privacy/index.html`, `support/index.ht
 
 ## Go live on synaphoto.com (DNS on Cloudflare)
 
-**Verified live DNS state (zone Active on Cloudflare Free):**
+**Live state (2026-12-25, zone Active on Cloudflare Free):**
 
 - Nameservers: `aida.ns.cloudflare.com`, `brady.ns.cloudflare.com` (the domain now uses Cloudflare DNS).
-- **MX** `eforward1–5.registrar-servers.com` (priorities 10/10/10/15/20) — present. **Keep.**
-- **TXT SPF** `v=spf1 include:spf.efwd.registrar-servers.com ~all` — present. **Keep.**
-- Apex `A`: none. `www`: no record. (The old parking records are gone — nothing to clean up.)
+- **Hosting: deployed.** Pages project `synaphoto` (account `502018438031dedf61507a29f598878b`), direct upload of `out/` (33 files), production URL `https://synaphoto.pages.dev`.
+- **Custom domains: live.** `synaphoto.com` and `www.synaphoto.com` both attached to the Pages project and serving 200 over HTTPS (`/`, `/privacy/`, `/support/`, `robots.txt`, `sitemap.xml` verified from outside). DNS: proxied `CNAME @ → synaphoto.pages.dev` and `CNAME www → synaphoto.pages.dev` (created via DNS API; Pages did not auto-create them). Apex CNAME flattening handles `@`.
+- **MX/SPF: still the old Namecheap pair** — `eforward1–5.registrar-servers.com` MX (10/10/10/15/20) and TXT SPF `v=spf1 include:spf.efwd.registrar-servers.com ~all`. They get replaced when Email Routing is enabled (see §3; currently **pending**: the deploy token lacked `Zone Settings: Edit` and `Account → Email Routing Addresses: Edit`).
+- Optional `www → apex` 301 redirect rule not yet created (needs `Zone → Rulesets: Edit`); both hostnames serve the same Pages deployment until then.
 
 Because DNS lives on Cloudflare, **Cloudflare Pages** is the host: apex CNAME flattening works there (it did not on Namecheap DNS), and Pages Free includes unlimited static requests, 500 builds/month, 100 custom domains per project.
 
@@ -64,6 +65,8 @@ Pages project → **Custom domains → Set up a custom domain** → `synaphoto.c
 3. **Enable Email Routing** — accept the prompt to delete the conflicting `eforward*` MX records. Cloudflare writes its own MX + SPF TXT. (No manual DNS edits; nothing else on the zone uses the old records.)
 4. **Routing rules → Custom addresses**: create `support@synaphoto.com`, `privacy@synaphoto.com`, `security@synaphoto.com` (+ `hello@synaphoto.com` optional), each with action *Send to → your destination inbox*. Leave catch-all off.
 5. Send a real test to `support@synaphoto.com` and confirm it lands in the destination inbox; check `dns.google` shows the new MX (`*.mx.cloudflare.net` style) and the SPF TXT. Check, don't guess, before launch.
+
+API notes (per the Cloudflare API reference, checked 2026-12-25): enabling = `POST /zones/{zone_id}/email/routing/dns` and needs token permission **Zone → Zone Settings: Edit** (`Zone Settings Write`); creating/verifying the destination = `POST /accounts/{account_id}/email/routing/addresses` and needs **Account → Email Routing Addresses: Edit**; creating rules = `POST /zones/{zone_id}/email/routing/rules` with **Zone → Email Routing Rules: Edit** — and the destination must be verified first (`Destination address is not verified` otherwise). Plain **Zone → DNS: Edit** can delete the old `eforward*` records but cannot enable routing.
 
 Aliases needed: `support@synaphoto.com`, `privacy@synaphoto.com`, `security@synaphoto.com` (+ `hello@synaphoto.com` optional).
 
