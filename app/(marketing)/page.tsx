@@ -8,7 +8,7 @@ import Accordion from "@/components/Accordion";
 import PipelineDiagram from "@/components/PipelineDiagram";
 import KeyHierarchyDiagram from "@/components/KeyHierarchyDiagram";
 import PhoneMock from "@/components/PhoneMock";
-import WaitlistEmbed from "@/components/WaitlistEmbed";
+import WaitlistLink from "@/components/WaitlistLink";
 import {
   meta,
   hero,
@@ -422,10 +422,11 @@ export default function HomePage() {
               {waitlist.body}
             </p>
             <div className="mt-6">
-              <p className="section-label">{waitlist.form.label}</p>
-              <WaitlistEmbed
-                formId={waitlist.form.formId}
-                scriptSrc={waitlist.form.scriptSrc}
+              <p className="section-label">{waitlist.signup.label}</p>
+              <WaitlistLink
+                href={waitlist.signup.href}
+                cta={waitlist.signup.cta}
+                note={waitlist.signup.note}
               />
             </div>
             <dl className="mt-6 grid gap-3 sm:grid-cols-2">

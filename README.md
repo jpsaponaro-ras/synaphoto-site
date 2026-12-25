@@ -1,6 +1,6 @@
 # SynaPhoto marketing site — synaphoto.com
 
-The official marketing website for **SynaPhoto**, a private, end-to-end encrypted photo library for iOS and Android. Pre-launch. Static export, no server runtime, no database, no cookies, no analytics. The only third-party runtime request is the LaunchList waitlist embed on the landing page (`https://embed.getlaunchlist.com/v1/embed.js`).
+The official marketing website for **SynaPhoto**, a private, end-to-end encrypted photo library for iOS and Android. Pre-launch. Static export, no server runtime, no database, no cookies, no analytics. Zero third-party runtime requests: the "Join the waitlist" button links out to the LaunchList-hosted signup page (`https://synaphoto.launchlist.page/`).
 
 Built to the site brief: Next.js 15 (App Router) + TypeScript + Tailwind CSS, static export (`output: 'export'`).
 
@@ -8,7 +8,7 @@ Built to the site brief: Next.js 15 (App Router) + TypeScript + Tailwind CSS, st
 
 | Route | File | What it is |
 |---|---|---|
-| `/` | `app/(marketing)/page.tsx` | Landing: hero, the promise, how it works, key hierarchy, 32 feature cards with status pills, asking, people, sharing, honesty box, FAQ, get-the-app block (LaunchList waitlist embed, store listings "coming soon", pricing) |
+| `/` | `app/(marketing)/page.tsx` | Landing: hero, the promise, how it works, key hierarchy, 32 feature cards with status pills, asking, people, sharing, honesty box, FAQ, get-the-app block (outbound "Join the waitlist" button to the LaunchList-hosted signup page, store listings "coming soon", pricing) |
 | `/privacy/` | `app/(legal)/privacy/page.tsx` | Privacy policy: 15 numbered sections, engineering-review banner, change log |
 | `/terms/` | `app/(legal)/terms/page.tsx` | Terms of service: 13 numbered sections (pre-launch, waitlist, keys, acceptable use, pricing, liability, governing law), engineering-review banner, change log |
 | `/support/` | `app/(legal)/support/page.tsx` | Support: get help, set-up FAQ, account & data, report a problem, report a security issue, status & roadmap, legal links (privacy + terms) |
@@ -33,7 +33,7 @@ The static site is `out/`: `index.html`, `privacy/index.html`, `terms/index.html
 **Live state (2026-12-25, zone Active on Cloudflare Free):**
 
 - Nameservers: `aida.ns.cloudflare.com`, `brady.ns.cloudflare.com` (the domain now uses Cloudflare DNS).
-- **Hosting: deployed.** Pages project `synaphoto` (account `502018438031dedf61507a29f598878b`), direct upload of `out/`, production URL `https://synaphoto.pages.dev`. **Content update 2026-12-25 — deployed and verified live** (deployment `https://809eab5f.synaphoto.pages.dev`, branch `main`, 37 files): the 13 placeholders are resolved, `/terms/` was added, and the LaunchList waitlist embed replaced the placeholder facts on `/`. Live checks after deploy: `/`, `/terms/`, `/privacy/`, `/support/`, `/og-image.png`, `/sitemap.xml`, `/robots.txt` all 200 (unknown paths 404); `/` serves the LaunchList script + form and links `/terms/`, `/privacy/`, `/support/` in the footer with no "Status" line; no placeholder markers in any live HTML; `www.synaphoto.com/terms/?utm_source=test&x=1` → `301` → `https://synaphoto.com/terms/?utm_source=test&x=1`. Redeploy later with `npx wrangler pages deploy out --project-name synaphoto --branch main --commit-dirty=true`. **Wrangler auth gotcha:** if the shell has a stale `CLOUDFLARE_API_TOKEN` set (an invalid one surfaces as `Authentication error [code: 10000]` / `Invalid access token [code: 9109]`), clear it first — `Remove-Item Env:CLOUDFLARE_API_TOKEN, Env:CLOUDFLARE_ACCOUNT_ID` — then `npx wrangler login` (browser OAuth; token is stored in `%APPDATA%\xdg.config\.wrangler\config\default.toml`).
+- **Hosting: deployed.** Pages project `synaphoto` (account `502018438031dedf61507a29f598878b`), direct upload of `out/`, production URL `https://synaphoto.pages.dev`. **Content update 2026-12-25 — deployed and verified live** (deployment `https://809eab5f.synaphoto.pages.dev`, branch `main`, 37 files): the 13 placeholders are resolved, `/terms/` was added, and the LaunchList waitlist embed replaced the placeholder facts on `/`. Live checks after deploy: `/`, `/terms/`, `/privacy/`, `/support/`, `/og-image.png`, `/sitemap.xml`, `/robots.txt` all 200 (unknown paths 404); `/` serves the LaunchList script + form and links `/terms/`, `/privacy/`, `/support/` in the footer with no "Status" line; no placeholder markers in any live HTML; `www.synaphoto.com/terms/?utm_source=test&x=1` → `301` → `https://synaphoto.com/terms/?utm_source=test&x=1`. **Second deploy 2026-12-25 — the LaunchList embed was replaced by an outbound "Join the waitlist" link** to the hosted signup page (deployment `https://dbe6c9f2.synaphoto.pages.dev`, 37 files / 10 changed). Live checks after that deploy: `/`, `/terms/`, `/privacy/`, `/support/`, `/sitemap.xml`, `/robots.txt`, `/og-image.png` all 200, unknown paths 404; `/` HTML contains `https://synaphoto.launchlist.page/` and no `embed.getlaunchlist.com`; headless probe of `/` shows **0 third-party requests, 0 cookies, 0 localStorage/sessionStorage keys, 0 iframes**, and the button opens `https://synaphoto.launchlist.page/` in a new tab with `rel="noopener"`. Redeploy later with `npx wrangler pages deploy out --project-name synaphoto --branch main --commit-dirty=true`. **Wrangler auth gotcha:** if the shell has a stale `CLOUDFLARE_API_TOKEN` set (an invalid one surfaces as `Authentication error [code: 10000]` / `Invalid access token [code: 9109]`), clear it first — `Remove-Item Env:CLOUDFLARE_API_TOKEN, Env:CLOUDFLARE_ACCOUNT_ID` — then `npx wrangler login` (browser OAuth; token is stored in `%APPDATA%\xdg.config\.wrangler\config\default.toml`).
 - **Custom domains: live.** `synaphoto.com` and `www.synaphoto.com` both attached to the Pages project and serving 200 over HTTPS (`/`, `/privacy/`, `/support/`, `robots.txt`, `sitemap.xml` verified from outside). DNS: proxied `CNAME @ → synaphoto.pages.dev` and `CNAME www → synaphoto.pages.dev` (created via DNS API; Pages did not auto-create them). Apex CNAME flattening handles `@`.
 - **Email Routing: enabled** (2026-12-25, done in the dashboard; destination `jpsaponaro@gmail.com` verified). The dead Namecheap `eforward*` MX records were deleted. Live DNS: MX `route1/2/3.mx.cloudflare.net` (priorities 7/81/31), SPF TXT `v=spf1 include:_spf.mx.cloudflare.net ~all`, DKIM TXT `cf2024-1._domainkey`, DMARC TXT `_dmarc` = `v=DMARC1; p=reject;` (all three TXT records written by Cloudflare). Routing rules (created via API): `support@`, `privacy@`, `security@`, `hello@` → forward to `jpsaponaro@gmail.com`; catch-all disabled (drop). **Delivery verified end-to-end 2026-12-25**: test from `joesaponaro2@gmail.com` → `security@synaphoto.com` arrived in `jpsaponaro@gmail.com` (Gmail headers: `mailed-by: synaphoto.com` = Cloudflare forwarding hop, `signed-by: gmail.com` = original DKIM intact).
 - **`www → apex` 301 redirect: live** (created in the dashboard, 2026-12-25). Redirect Rule `www to apex`: When **Hostname equals `www.synaphoto.com`** → **Dynamic** URL `concat("https://synaphoto.com", http.request.uri.path)`, ✓ preserve query string, 301. Verified from outside: `www.synaphoto.com/privacy/?utm=test&a=b` → `301` → `https://synaphoto.com/privacy/?utm=test&a=b` (1 redirect, final 200); apex untouched (200). Dashboard gotchas: paste the condition into the expression editor or the simple builder's **Hostname = equals** fields — pasting `http.host eq "…"` into the Value box makes a `URI Full wildcard` that never matches; and the destination must be **Dynamic** — **Static** treats `concat(...)` as a literal URL and loops. The "This rule may not apply to your traffic" warning is a false positive for CNAME-to-`pages.dev` records (both hostnames resolve to Cloudflare proxy IPs, so traffic is proxied and the rule does apply).
@@ -85,7 +85,7 @@ Current results at the time of writing:
 - Feature cards: 32 cards, every body 61–70 words (brief range: 60–110), every card has a status pill.
 - Tokens: 14/14 hex values in `styles/tokens.css` match the brief exactly.
 - Forbidden strings: the brief's §5 banned-phrase list plus the pre-rename product name from §1 (the exact list lives in `scripts/check.mjs`) — 0 hits across source and built pages.
-- Built pages: one `h1` each, `lang="en-US"`, external hosts in HTML are `https://synaphoto.com` (canonicals, Open Graph) and `https://embed.getlaunchlist.com` (waitlist embed on `/` only), required verbatim strings present on `/`, privacy banner and 15 sections on `/privacy/`, terms banner and 13 sections on `/terms/`, the "Never send us your photos or your recovery key" warning on `/support/`.
+- Built pages: one `h1` each, `lang="en-US"`, external hosts in HTML are `https://synaphoto.com` (canonicals, Open Graph) and `https://synaphoto.launchlist.page` (the plain "Join the waitlist" link on `/` only); 0 third-party `<script>`/`<link rel="stylesheet">` tags on any page, required verbatim strings present on `/`, privacy banner and 15 sections on `/privacy/`, terms banner and 13 sections on `/terms/`, the "Never send us your photos or your recovery key" warning on `/support/`.
 - No `@font-face`, no `url()` in CSS, no Google Fonts, no CDN scripts; the JS bundle is Next.js/React runtime only.
 - Placeholders: 0 unique markers (all 13 resolved 2026-12-25 — values under "Resolved content values") and 0 markers in built HTML (checked by the script).
 
@@ -96,7 +96,7 @@ Browser checks — **run and passed on 2026-12-25** against `out/` served locall
 - Visual pass (screenshots reviewed at 360 and 1280): hero, promise card, pipeline row, key hierarchy, feature cards + status pills, asking section with phone mock, footer, privacy change-log table (scrolls inside its own wrapper on mobile). Scroll-reveal settles at opacity 1; content stays visible without JS and under `prefers-reduced-motion`.
 - Keyboard pass: first Tab focuses the visible "Skip to content" link (2px sky focus ring) and Enter moves to `#main`; all 11 FAQ accordions toggle with Enter (open) and Space (close), `aria-expanded` flips, `aria-controls` panel becomes visible.
 
-Re-run these after deploying, against the live HTTPS URL, including `/terms/` and the LaunchList waitlist embed on `/`.
+Re-run these after deploying, against the live HTTPS URL, including `/terms/` and the "Join the waitlist" link on `/`.
 
 ## Design tokens (`styles/tokens.css`)
 
@@ -158,7 +158,7 @@ components/
   PhoneMock.tsx               dark phone frame for the prompt sheet and People card mockups
   PlaceholderText.tsx         highlights [marker] text in legal pages (no markers remain)
   PolicyArticle.tsx           shared shell for /privacy/ and /terms/ (banner, contents, numbered sections)
-  WaitlistEmbed.tsx           LaunchList embed: data-launchlist-form div + next/script afterInteractive
+  WaitlistLink.tsx            outbound link to the LaunchList-hosted signup page (no third-party script on this site)
 content/
   site.ts                     meta, nav, hero, promise, pipeline, keyHierarchy, asking, people, sharing, honesty, faq, waitlist, footer
   features.ts                 7 groups, 32 cards, 60–110 words each, status pill per card
@@ -177,7 +177,7 @@ All 13 markers were resolved on 2026-12-25 at the owner's direction. `node scrip
 
 | # | Item | Value as shipped | Where |
 |---|---|---|---|
-| 1 | Waitlist signup | LaunchList embed: script `https://embed.getlaunchlist.com/v1/embed.js` + `<div data-launchlist-form="frm_yzgcgftj2kr3">` (`components/WaitlistEmbed.tsx`, `next/script` `afterInteractive`) | `content/site.ts` (landing "Get the app") |
+| 1 | Waitlist signup | Outbound "Join the waitlist" button → `https://synaphoto.launchlist.page/` (the LaunchList-hosted signup page for form `frm_yzgcgftj2kr3`), opens in a new tab (`components/WaitlistLink.tsx`) — no script, cookie or browser storage on this site | `content/site.ts` (landing "Get the app") |
 | 2 | Store listings | "Coming soon — App Store and Google Play listings are not live yet." (no store URLs yet) | `content/site.ts` (landing "Get the app") |
 | 3 | Pricing | Free up to 20 GB of storage. Beyond 20 GB: $10 per added GB. | `content/site.ts` (landing "Get the app"), `content/terms.ts` §7 |
 | 4 | Legal entity + address | SynaPhoto LLC, 2208 New Hope Drive, Chapel Hill, NC 27514 | `content/site.ts` (footer), `content/privacy.ts` §1, `content/terms.ts` §1 |
@@ -195,7 +195,7 @@ Decisions recorded with the values:
 
 - **ToS lives on this site as `/terms/`** — a minimal 13-section pre-launch Terms of Service in the same `PolicyArticle` shell as `/privacy/` (engineering-review banner kept on both).
 - **No status page link for now** — the footer Status line is gone and the Support roadmap section says there is no public status page yet.
-- **Waitlist is a LaunchList embed** — the first (and only) third-party request on the site. **Flag for counsel:** `/privacy/` §4 says "no third-party trackers on this website … and no cookies on this website" and the footer says "No trackers, no cookies…"; confirm what the LaunchList embed stores (cookies/localStorage) and align the wording before launch.
+- **Waitlist links out to LaunchList's hosted page instead of embedding it.** The embed (`embed.getlaunchlist.com/v1/embed.js`) was measured on the live site: it set a Cloudflare bot-management cookie (`__cf_bm`, HttpOnly, partitioned, on `embed.getlaunchlist.com`) and wrote `localStorage["ll_fp2"]` first-party — which contradicted `/privacy/` §4 ("no third-party trackers on this website … and no cookies on this website") and the footer's "No trackers, no cookies…". Replacing the embed with a plain outbound link to `https://synaphoto.launchlist.page/` (new tab, `rel="noopener"`) returns the site to **zero third-party requests, zero cookies, zero storage**, so the existing policy wording stands as written and no privacy edit is needed.
 - **Email aliases** `support@`, `privacy@`, `security@` (+ optional `hello@`) are live via Cloudflare Email Routing (see "Go live" §3).
 
 ## Decisions and deviations from the brief
@@ -208,7 +208,7 @@ Decisions recorded with the values:
 - **`trailingSlash: true`** so the site works on any static host and canonicals are `https://synaphoto.com/privacy/` and `https://synaphoto.com/support/`.
 - **OG image is PNG** (`public/og-image.png`, 1200×630) rasterised from the SVG source `public/og-image.svg` by `npm run og-image` (`scripts/og-image.mjs`, `sharp` devDependency); OG/Twitter metadata point at the PNG because social platforms prefer it.
 - **Legal pages share one shell** (`components/PolicyArticle.tsx`): `/privacy/` and `/terms/` differ only in their content files (`content/privacy.ts`, `content/terms.ts`), so layout and styling stay identical.
-- **Waitlist is embedded via LaunchList** (`components/WaitlistEmbed.tsx`, `next/script` `afterInteractive`) instead of a self-hosted form; the "Get the app" placeholder cards became normal cards in a 2-column grid alongside the embed.
+- **Waitlist links out to LaunchList** (`components/WaitlistLink.tsx`, a plain `<a>` to `https://synaphoto.launchlist.page/`) instead of embedding a third-party script, so `/` loads no third-party code at all; the "Get the app" cards sit in a 2-column grid under the button.
 - **Hero H1** is 28px on mobile and 54px on desktop, per §6.
 - **This project supersedes the earlier WordPress kit** at `../synaphoto-wordpress/` (content drafts + the WordPress.com DNS sheet). The zone's DNS is now on Cloudflare (`aida`/`brady.ns.cloudflare.com`), with the Namecheap MX (`eforward1–5`) and SPF records intact; Cloudflare Pages is the host (see "Go live" above). No WordPress.com plan is needed for this path.
 

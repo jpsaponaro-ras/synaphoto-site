@@ -137,6 +137,8 @@ const required = {
     "User Root Key",
     "Collection Key",
     "Pre-launch. Building in the open.",
+    "https://synaphoto.launchlist.page/",
+    "Join the waitlist",
     "Your photos are sealed before they leave the device.",
     "Ask for a memory, in words.",
     "A personal knowledge graph, encrypted end to end.",
@@ -203,3 +205,20 @@ for (const page of pages) {
   }
 }
 console.log(`  markers in built HTML: ${builtMarkers}`);
+
+// 7. No third-party scripts or stylesheets in the built HTML. External links
+// (the LaunchList-hosted waitlist page) are plain anchors and are fine.
+console.log("\nThird-party script/style scan:");
+let thirdPartyTags = 0;
+for (const page of pages) {
+  const html = readFileSync(join(outDir, page), "utf8");
+  const found = [
+    ...html.matchAll(/<script[^>]*\ssrc="(https?:\/\/[^"]+)"/g),
+    ...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="(https?:\/\/[^"]+)"/g),
+  ].map((x) => x[1]);
+  if (found.length) {
+    thirdPartyTags += found.length;
+    console.log(`  ${page}: ${[...new Set(found)].join(", ")}`);
+  }
+}
+console.log(`  third-party script/style tags: ${thirdPartyTags}`);

@@ -275,10 +275,11 @@ export const waitlist = {
   label: "Get the app",
   title: "Pre-launch. Building in the open.",
   body: "There is no App Store or Play listing yet, and this page will not pretend there is. Join the waitlist and we will write when the beta opens.",
-  form: {
+  signup: {
     label: "Waitlist signup",
-    formId: "frm_yzgcgftj2kr3",
-    scriptSrc: "https://embed.getlaunchlist.com/v1/embed.js",
+    href: "https://synaphoto.launchlist.page/",
+    cta: "Join the waitlist",
+    note: "Opens our waitlist page, hosted by LaunchList, in a new tab. This site loads no third-party scripts.",
   },
   facts: [
     {
