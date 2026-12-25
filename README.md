@@ -170,6 +170,7 @@ styles/tokens.css             the palette (single source of truth)
 public/                       favicon.svg, og-image.svg, og-image.png (1200×630), robots.txt, sitemap.xml, _headers (Cloudflare Pages: /_next/static/* -> Cache-Control: public, max-age=31536000, immutable)
 scripts/check.mjs             acceptance checker (word counts, tokens, banned strings, built-HTML checks)
 scripts/og-image.mjs          rasterises og-image.svg → og-image.png with sharp (npm run og-image)
+LEGAL-REVIEW.md               counsel review packet for /privacy/ and /terms/ (verbatim text, claims, measured facts, 28 open questions); repo root, not deployed
 ```
 
 ## Resolved content values (the 13 former placeholders)
@@ -210,6 +211,7 @@ Decisions recorded with the values:
 - **`trailingSlash: true`** so the site works on any static host and canonicals are `https://synaphoto.com/privacy/` and `https://synaphoto.com/support/`.
 - **OG image is PNG** (`public/og-image.png`, 1200×630) rasterised from the SVG source `public/og-image.svg` by `npm run og-image` (`scripts/og-image.mjs`, `sharp` devDependency); OG/Twitter metadata point at the PNG because social platforms prefer it.
 - **Legal pages share one shell** (`components/PolicyArticle.tsx`): `/privacy/` and `/terms/` differ only in their content files (`content/privacy.ts`, `content/terms.ts`), so layout and styling stay identical.
+- **Counsel review packet is `LEGAL-REVIEW.md`** at the repo root (not deployed, not in `out/`): verbatim text of `/privacy/` and `/terms/`, the site claims they rely on, the 2026-12-25 measurements behind them (no third-party scripts, no cookies, RUM beacon off), and 28 open questions — processors/LaunchList gap (§2 omits the waitlist email, §11 says AWS us-east-2 only), retention enforcement, the pre-launch deletion path, privacy-rights regimes, face data and biometric statutes, §5 external model calls, security reporting vs acceptable use, pricing unit, liability/disclaimers/boilerplate, notices and entity address. The engineering-review banner stays on both pages until counsel answers; removing it means deleting `banner:` from both content files and the two banner strings in `scripts/check.mjs` (lines 159, 167).
 - **Waitlist links out to LaunchList** (`components/WaitlistLink.tsx`, a plain `<a>` to `https://synaphoto.launchlist.page/`) instead of embedding a third-party script, so `/` loads no third-party code at all (with zone-level Cloudflare Web Analytics off — see the deployment record); the "Get the app" cards sit in a 2-column grid under the button.
 - **Hero H1** is 28px on mobile and 54px on desktop, per §6.
 - **This project supersedes the earlier WordPress kit** at `../synaphoto-wordpress/` (content drafts + the WordPress.com DNS sheet). The zone's DNS is now on Cloudflare (`aida`/`brady.ns.cloudflare.com`), with the Namecheap MX (`eforward1–5`) and SPF records intact; Cloudflare Pages is the host (see "Go live" above). No WordPress.com plan is needed for this path.
