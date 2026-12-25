@@ -13,7 +13,7 @@ export const supportPage = {
 export const getHelp = {
   title: "Get help",
   paragraphs: [
-    "Write to support@synaphoto.com. Expected response: [PLACEHOLDER: expected support response time]",
+    "Write to support@synaphoto.com. Expected response: 2 business days.",
     "There is no live chat at this time.",
   ],
 };
@@ -64,7 +64,7 @@ export const accountData = {
     },
     {
       q: "How do I export my photos?",
-      a: "[PLACEHOLDER: export format and path]",
+      a: "In the app, Settings → Export writes a JSON copy of your data.",
     },
   ] as SupportFaqItem[],
 };
@@ -89,7 +89,7 @@ export const reportSecurity = {
 
 export const statusRoadmap = {
   title: "Status & roadmap",
-  status: "Service status: [PLACEHOLDER: status page URL]",
+  status: "Pre-launch: there is no public status page yet. This section is the status.",
   items: [
     {
       state: "In the app" as const,
@@ -107,10 +107,16 @@ export const statusRoadmap = {
   note: "No dates are promised here. This is a status, not a schedule.",
 };
 
+export interface LegalLink {
+  label: string;
+  href?: string;
+  value?: string;
+}
+
 export const legalLinks = {
   title: "Legal",
   items: [
     { label: "Privacy policy", href: "/privacy/" },
-    { label: "Terms of service", value: "[PLACEHOLDER: terms of service URL]" },
-  ],
+    { label: "Terms of service", href: "/terms/" },
+  ] as LegalLink[],
 };

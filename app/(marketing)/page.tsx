@@ -8,6 +8,7 @@ import Accordion from "@/components/Accordion";
 import PipelineDiagram from "@/components/PipelineDiagram";
 import KeyHierarchyDiagram from "@/components/KeyHierarchyDiagram";
 import PhoneMock from "@/components/PhoneMock";
+import WaitlistEmbed from "@/components/WaitlistEmbed";
 import {
   meta,
   hero,
@@ -420,15 +421,22 @@ export default function HomePage() {
             <p className="max-w-prose text-[17px] leading-relaxed text-fg-200">
               {waitlist.body}
             </p>
-            <dl className="mt-6 grid gap-3 sm:grid-cols-3">
-              {waitlist.placeholders.map((placeholder) => (
+            <div className="mt-6">
+              <p className="section-label">{waitlist.form.label}</p>
+              <WaitlistEmbed
+                formId={waitlist.form.formId}
+                scriptSrc={waitlist.form.scriptSrc}
+              />
+            </div>
+            <dl className="mt-6 grid gap-3 sm:grid-cols-2">
+              {waitlist.facts.map((fact) => (
                 <div
-                  key={placeholder.label}
-                  className="rounded-thumb border border-dashed border-ink-700 bg-ink-950 p-4"
+                  key={fact.label}
+                  className="rounded-thumb border border-ink-700 bg-ink-950 p-4"
                 >
-                  <dt className="section-label">{placeholder.label}</dt>
+                  <dt className="section-label">{fact.label}</dt>
                   <dd className="mt-1 break-words text-sm text-fg-200">
-                    {placeholder.value}
+                    {fact.value}
                   </dd>
                 </div>
               ))}

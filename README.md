@@ -1,6 +1,6 @@
 # SynaPhoto marketing site — synaphoto.com
 
-The official marketing website for **SynaPhoto**, a private, end-to-end encrypted photo library for iOS and Android. Pre-launch. Static export, no server runtime, no database, no third-party runtime requests, no cookies, no analytics.
+The official marketing website for **SynaPhoto**, a private, end-to-end encrypted photo library for iOS and Android. Pre-launch. Static export, no server runtime, no database, no cookies, no analytics. The only third-party runtime request is the LaunchList waitlist embed on the landing page (`https://embed.getlaunchlist.com/v1/embed.js`).
 
 Built to the site brief: Next.js 15 (App Router) + TypeScript + Tailwind CSS, static export (`output: 'export'`).
 
@@ -8,9 +8,10 @@ Built to the site brief: Next.js 15 (App Router) + TypeScript + Tailwind CSS, st
 
 | Route | File | What it is |
 |---|---|---|
-| `/` | `app/(marketing)/page.tsx` | Landing: hero, the promise, how it works, key hierarchy, 32 feature cards with status pills, asking, people, sharing, honesty box, FAQ, get-the-app block |
+| `/` | `app/(marketing)/page.tsx` | Landing: hero, the promise, how it works, key hierarchy, 32 feature cards with status pills, asking, people, sharing, honesty box, FAQ, get-the-app block (LaunchList waitlist embed, store listings "coming soon", pricing) |
 | `/privacy/` | `app/(legal)/privacy/page.tsx` | Privacy policy: 15 numbered sections, engineering-review banner, change log |
-| `/support/` | `app/(legal)/support/page.tsx` | Support: get help, set-up FAQ, account & data, report a problem, report a security issue, status & roadmap, legal links |
+| `/terms/` | `app/(legal)/terms/page.tsx` | Terms of service: 13 numbered sections (pre-launch, waitlist, keys, acceptable use, pricing, liability, governing law), engineering-review banner, change log |
+| `/support/` | `app/(legal)/support/page.tsx` | Support: get help, set-up FAQ, account & data, report a problem, report a security issue, status & roadmap, legal links (privacy + terms) |
 | `/404` | `app/not-found.tsx` | Not-found page in the brand voice |
 
 ## How to run
@@ -21,17 +22,18 @@ npm run dev        # local dev server at http://localhost:3000
 npm run lint       # ESLint (next/core-web-vitals)
 npm run build      # type-checks, lints, and writes the static site to out/
 npm run export     # alias of build: with output: 'export', the export happens during build
+npm run og-image   # rasterises public/og-image.svg -> public/og-image.png (1200x630, sharp)
 node scripts/check.mjs   # acceptance checks (see below)
 ```
 
-The static site is `out/`: `index.html`, `privacy/index.html`, `support/index.html`, `404.html`, `robots.txt`, `sitemap.xml`, `favicon.svg`, `og-image.svg`, and `_next/static/*` assets. `trailingSlash: true`, so canonical URLs are `https://synaphoto.com/privacy/` and `https://synaphoto.com/support/`.
+The static site is `out/`: `index.html`, `privacy/index.html`, `terms/index.html`, `support/index.html`, `404.html`, `robots.txt`, `sitemap.xml`, `favicon.svg`, `og-image.svg`, `og-image.png`, and `_next/static/*` assets. `trailingSlash: true`, so canonical URLs are `https://synaphoto.com/privacy/`, `https://synaphoto.com/terms/` and `https://synaphoto.com/support/`.
 
 ## Go live on synaphoto.com (DNS on Cloudflare)
 
 **Live state (2026-12-25, zone Active on Cloudflare Free):**
 
 - Nameservers: `aida.ns.cloudflare.com`, `brady.ns.cloudflare.com` (the domain now uses Cloudflare DNS).
-- **Hosting: deployed.** Pages project `synaphoto` (account `502018438031dedf61507a29f598878b`), direct upload of `out/` (33 files), production URL `https://synaphoto.pages.dev`.
+- **Hosting: deployed.** Pages project `synaphoto` (account `502018438031dedf61507a29f598878b`), direct upload of `out/` (33 files), production URL `https://synaphoto.pages.dev`. **Content update 2026-12-25 (redeploy pending):** the 13 placeholders are resolved, `/terms/` was added, and the LaunchList waitlist embed replaced the placeholder facts on `/` — `out/` is rebuilt locally; redeploy with `npx wrangler pages deploy out --project-name synaphoto --branch main --commit-dirty=true`.
 - **Custom domains: live.** `synaphoto.com` and `www.synaphoto.com` both attached to the Pages project and serving 200 over HTTPS (`/`, `/privacy/`, `/support/`, `robots.txt`, `sitemap.xml` verified from outside). DNS: proxied `CNAME @ → synaphoto.pages.dev` and `CNAME www → synaphoto.pages.dev` (created via DNS API; Pages did not auto-create them). Apex CNAME flattening handles `@`.
 - **Email Routing: enabled** (2026-12-25, done in the dashboard; destination `jpsaponaro@gmail.com` verified). The dead Namecheap `eforward*` MX records were deleted. Live DNS: MX `route1/2/3.mx.cloudflare.net` (priorities 7/81/31), SPF TXT `v=spf1 include:_spf.mx.cloudflare.net ~all`, DKIM TXT `cf2024-1._domainkey`, DMARC TXT `_dmarc` = `v=DMARC1; p=reject;` (all three TXT records written by Cloudflare). Routing rules (created via API): `support@`, `privacy@`, `security@`, `hello@` → forward to `jpsaponaro@gmail.com`; catch-all disabled (drop). **Delivery verified end-to-end 2026-12-25**: test from `joesaponaro2@gmail.com` → `security@synaphoto.com` arrived in `jpsaponaro@gmail.com` (Gmail headers: `mailed-by: synaphoto.com` = Cloudflare forwarding hop, `signed-by: gmail.com` = original DKIM intact).
 - **`www → apex` 301 redirect: live** (created in the dashboard, 2026-12-25). Redirect Rule `www to apex`: When **Hostname equals `www.synaphoto.com`** → **Dynamic** URL `concat("https://synaphoto.com", http.request.uri.path)`, ✓ preserve query string, 301. Verified from outside: `www.synaphoto.com/privacy/?utm=test&a=b` → `301` → `https://synaphoto.com/privacy/?utm=test&a=b` (1 redirect, final 200); apex untouched (200). Dashboard gotchas: paste the condition into the expression editor or the simple builder's **Hostname = equals** fields — pasting `http.host eq "…"` into the Value box makes a `URI Full wildcard` that never matches; and the destination must be **Dynamic** — **Static** treats `concat(...)` as a literal URL and loops. The "This rule may not apply to your traffic" warning is a false positive for CNAME-to-`pages.dev` records (both hostnames resolve to Cloudflare proxy IPs, so traffic is proxied and the rule does apply).
@@ -83,9 +85,9 @@ Current results at the time of writing:
 - Feature cards: 32 cards, every body 61–70 words (brief range: 60–110), every card has a status pill.
 - Tokens: 14/14 hex values in `styles/tokens.css` match the brief exactly.
 - Forbidden strings: the brief's §5 banned-phrase list plus the pre-rename product name from §1 (the exact list lives in `scripts/check.mjs`) — 0 hits across source and built pages.
-- Built pages: one `h1` each, `lang="en-US"`, only external host in HTML is `https://synaphoto.com` (canonicals and Open Graph), required verbatim strings present on `/`, privacy banner and 15 sections on `/privacy/`, the "Never send us your photos or your recovery key" warning on `/support/`.
+- Built pages: one `h1` each, `lang="en-US"`, external hosts in HTML are `https://synaphoto.com` (canonicals, Open Graph) and `https://embed.getlaunchlist.com` (waitlist embed on `/` only), required verbatim strings present on `/`, privacy banner and 15 sections on `/privacy/`, terms banner and 13 sections on `/terms/`, the "Never send us your photos or your recovery key" warning on `/support/`.
 - No `@font-face`, no `url()` in CSS, no Google Fonts, no CDN scripts; the JS bundle is Next.js/React runtime only.
-- Placeholders: 13 unique markers (table below).
+- Placeholders: 0 unique markers (all 13 resolved 2026-12-25 — values under "Resolved content values") and 0 markers in built HTML (checked by the script).
 
 Browser checks — **run and passed on 2026-12-25** against `out/` served locally (`http://127.0.0.1:4173`), headless Chrome (Lighthouse mobile preset):
 
@@ -94,7 +96,7 @@ Browser checks — **run and passed on 2026-12-25** against `out/` served locall
 - Visual pass (screenshots reviewed at 360 and 1280): hero, promise card, pipeline row, key hierarchy, feature cards + status pills, asking section with phone mock, footer, privacy change-log table (scrolls inside its own wrapper on mobile). Scroll-reveal settles at opacity 1; content stays visible without JS and under `prefers-reduced-motion`.
 - Keyboard pass: first Tab focuses the visible "Skip to content" link (2px sky focus ring) and Enter moves to `#main`; all 11 FAQ accordions toggle with Enter (open) and Space (close), `aria-expanded` flips, `aria-controls` panel becomes visible.
 
-Re-run these after deploying, against the live HTTPS URL.
+Re-run these after deploying, against the live HTTPS URL, including `/terms/` and the LaunchList waitlist embed on `/`.
 
 ## Design tokens (`styles/tokens.css`)
 
@@ -137,15 +139,16 @@ Typography: system font stack (`--font-sans`), no webfont, no `@font-face`, no G
 
 ```
 app/
-  layout.tsx                  metadata, OG/Twitter, skip link, Nav + Footer
+  layout.tsx                  metadata, OG/Twitter (og-image.png), skip link, Nav + Footer
   globals.css                 Tailwind layers + base/component styles
   not-found.tsx               404 in brand voice
   (marketing)/page.tsx        landing page
-  (legal)/privacy/page.tsx    privacy policy
+  (legal)/privacy/page.tsx    privacy policy (PolicyArticle + content/privacy.ts)
+  (legal)/terms/page.tsx      terms of service (PolicyArticle + content/terms.ts)
   (legal)/support/page.tsx    support
 components/
   Nav.tsx (client)            header + mobile menu (aria-expanded / aria-controls)
-  Footer.tsx
+  Footer.tsx                  links: Privacy, Terms, Support, Security; entity + address line
   Section.tsx                 section shell (kicker label, h2, lead)
   Card.tsx  Pill.tsx
   Accordion.tsx (client)      buttons with aria-expanded, aria-controls, hidden panels
@@ -153,38 +156,47 @@ components/
   KeyHierarchyDiagram.tsx     URK → device / recovery / domain / identity / file keys, Collection Key
   PipelineDiagram.tsx         Pick → Strip EXIF & GPS → Encrypt → Store ciphertext → Decrypt on enrolled device
   PhoneMock.tsx               dark phone frame for the prompt sheet and People card mockups
-  PlaceholderText.tsx         highlights [marker] text in legal pages
+  PlaceholderText.tsx         highlights [marker] text in legal pages (no markers remain)
+  PolicyArticle.tsx           shared shell for /privacy/ and /terms/ (banner, contents, numbered sections)
+  WaitlistEmbed.tsx           LaunchList embed: data-launchlist-form div + next/script afterInteractive
 content/
   site.ts                     meta, nav, hero, promise, pipeline, keyHierarchy, asking, people, sharing, honesty, faq, waitlist, footer
   features.ts                 7 groups, 32 cards, 60–110 words each, status pill per card
   privacy.ts                  15 policy sections (typed)
+  terms.ts                    13 terms sections (same PolicySection type as privacy.ts)
   support.ts                  support sections and accordions
 styles/tokens.css             the palette (single source of truth)
-public/                       favicon.svg, og-image.svg, robots.txt, sitemap.xml
+public/                       favicon.svg, og-image.svg, og-image.png (1200×630), robots.txt, sitemap.xml
 scripts/check.mjs             acceptance checker (word counts, tokens, banned strings, built-HTML checks)
+scripts/og-image.mjs          rasterises og-image.svg → og-image.png with sharp (npm run og-image)
 ```
 
-## Placeholders
+## Resolved content values (the 13 former placeholders)
 
-`node scripts/check.mjs` finds exactly these 13 markers (13 rows, 18 occurrences in source content). They are the only content markers in the project — the only other places the marker word appears are this table and the regex inside `scripts/check.mjs`.
+All 13 markers were resolved on 2026-12-25 at the owner's direction. `node scripts/check.mjs` now reports **0 placeholders in source and 0 in built HTML**. The values live in `content/site.ts`, `content/privacy.ts`, `content/terms.ts`, `content/support.ts` and `app/layout.tsx`.
 
-| # | Marker | Where | Who fills it in |
+| # | Item | Value as shipped | Where |
 |---|---|---|---|
-| 1 | `[PLACEHOLDER: waitlist signup URL]` | `content/site.ts` (landing "Get the app") | marketing |
-| 2 | `[PLACEHOLDER: App Store and Google Play listing URLs]` | `content/site.ts` (landing "Get the app") | marketing (when listings exist) |
-| 3 | `[PLACEHOLDER: pricing tiers]` | `content/site.ts` (landing "Get the app") | marketing / product |
-| 4 | `[PLACEHOLDER: legal entity name and mailing address]` | `content/site.ts` (footer), `content/privacy.ts` §1 | legal |
-| 5 | `[PLACEHOLDER: status page URL]` | `content/site.ts` (footer), `content/support.ts` (Status & roadmap) | support / ops |
-| 6 | `[PLACEHOLDER: terms of service URL]` | `content/support.ts` (Legal links) | legal |
-| 7 | `[PLACEHOLDER: effective date]` | `content/privacy.ts` (header, §14 change log) | legal |
-| 8 | `[PLACEHOLDER: retention periods, to be published before launch]` | `content/privacy.ts` §8 | legal / product |
-| 9 | `[PLACEHOLDER: in-app deletion path]` | `content/privacy.ts` §9 | product / support |
-| 10 | `[PLACEHOLDER: export format and path]` | `content/privacy.ts` §10, `content/site.ts` (FAQ), `content/support.ts` (Account & data) | product / support |
-| 11 | `[PLACEHOLDER: age threshold]` | `content/privacy.ts` §13 | legal |
-| 12 | `[PLACEHOLDER: expected support response time]` | `content/support.ts` (Get help) | support |
-| 13 | `[PLACEHOLDER: og-image.png 1200×630 export]` | `app/layout.tsx` (comment) | marketing / design |
+| 1 | Waitlist signup | LaunchList embed: script `https://embed.getlaunchlist.com/v1/embed.js` + `<div data-launchlist-form="frm_yzgcgftj2kr3">` (`components/WaitlistEmbed.tsx`, `next/script` `afterInteractive`) | `content/site.ts` (landing "Get the app") |
+| 2 | Store listings | "Coming soon — App Store and Google Play listings are not live yet." (no store URLs yet) | `content/site.ts` (landing "Get the app") |
+| 3 | Pricing | Free up to 20 GB of storage. Beyond 20 GB: $10 per added GB. | `content/site.ts` (landing "Get the app"), `content/terms.ts` §7 |
+| 4 | Legal entity + address | SynaPhoto LLC, 2208 New Hope Drive, Chapel Hill, NC 27514 | `content/site.ts` (footer), `content/privacy.ts` §1, `content/terms.ts` §1 |
+| 5 | Status page URL | **Skipped by decision:** footer link removed; `/support/` reads "Pre-launch: there is no public status page yet. This section is the status." | `content/site.ts` (footer), `content/support.ts` |
+| 6 | Terms of service URL | Local page `/terms/`, linked from footer, `/support/` Legal section and `sitemap.xml` | `content/site.ts`, `content/support.ts`, `content/terms.ts` |
+| 7 | Effective date | December 25, 2026 (header and change-log row on both legal pages) | `content/privacy.ts`, `content/terms.ts` |
+| 8 | Retention periods | Account/ciphertext: while active. On deletion: records erased immediately, encrypted media purged ≤30 days, backups ≤90 days, wrapped keys destroyed at deletion (crypto-shred). Support emails: 24 months. Access/upload timestamps + IP-derived region: 30 days. Erasure receipts: 12 months. Waitlist email: until the beta opens or on request. | `content/privacy.ts` §8 |
+| 9 | In-app deletion path | Settings → Account → Delete account | `content/privacy.ts` §9, `content/terms.ts` §4 and §8 |
+| 10 | Export format and path | JSON via Settings → Export | `content/privacy.ts` §10, `content/site.ts` (FAQ), `content/support.ts` (Account & data) |
+| 11 | Age threshold | 13+ ("not directed at children under 13…") | `content/privacy.ts` §13, `content/terms.ts` §4 |
+| 12 | Support response time | 2 business days | `content/support.ts` (Get help) |
+| 13 | og-image.png | `public/og-image.png`, 1200×630 PNG rasterised from `public/og-image.svg` with `npm run og-image` (sharp devDependency); Open Graph + Twitter metadata point at the PNG | `app/layout.tsx`, `scripts/og-image.mjs` |
 
-Related items that are not marker text but must exist before launch: the email aliases `privacy@synaphoto.com`, `support@synaphoto.com`, `security@synaphoto.com` (forwarding via Namecheap Email Forwarding if it still delivers, otherwise Cloudflare Email Routing — see "Go live" §3), and a rasterised `public/og-image.png` exported from `public/og-image.svg` (the site references the SVG today; social platforms prefer PNG).
+Decisions recorded with the values:
+
+- **ToS lives on this site as `/terms/`** — a minimal 13-section pre-launch Terms of Service in the same `PolicyArticle` shell as `/privacy/` (engineering-review banner kept on both).
+- **No status page link for now** — the footer Status line is gone and the Support roadmap section says there is no public status page yet.
+- **Waitlist is a LaunchList embed** — the first (and only) third-party request on the site. **Flag for counsel:** `/privacy/` §4 says "no third-party trackers on this website … and no cookies on this website" and the footer says "No trackers, no cookies…"; confirm what the LaunchList embed stores (cookies/localStorage) and align the wording before launch.
+- **Email aliases** `support@`, `privacy@`, `security@` (+ optional `hello@`) are live via Cloudflare Email Routing (see "Go live" §3).
 
 ## Decisions and deviations from the brief
 
@@ -194,7 +206,9 @@ Related items that are not marker text but must exist before launch: the email a
 - **Value-prop lines are verbatim.** All twelve §2 lines appear on the landing page exactly as worded, including "A personal knowledge graph, encrypted end to end." (hook under the pipeline) and "Duplicates, bursts and quality — measured on your device." (Library health group note).
 - **`npm run export` is an alias of `npm run build`**: with `output: 'export'`, the static export is produced during `next build`, in `out/`.
 - **`trailingSlash: true`** so the site works on any static host and canonicals are `https://synaphoto.com/privacy/` and `https://synaphoto.com/support/`.
-- **OG image is SVG** (`public/og-image.svg`, 1200×630 viewBox) with the PNG raster tracked as placeholder 13.
+- **OG image is PNG** (`public/og-image.png`, 1200×630) rasterised from the SVG source `public/og-image.svg` by `npm run og-image` (`scripts/og-image.mjs`, `sharp` devDependency); OG/Twitter metadata point at the PNG because social platforms prefer it.
+- **Legal pages share one shell** (`components/PolicyArticle.tsx`): `/privacy/` and `/terms/` differ only in their content files (`content/privacy.ts`, `content/terms.ts`), so layout and styling stay identical.
+- **Waitlist is embedded via LaunchList** (`components/WaitlistEmbed.tsx`, `next/script` `afterInteractive`) instead of a self-hosted form; the "Get the app" placeholder cards became normal cards in a 2-column grid alongside the embed.
 - **Hero H1** is 28px on mobile and 54px on desktop, per §6.
 - **This project supersedes the earlier WordPress kit** at `../synaphoto-wordpress/` (content drafts + the WordPress.com DNS sheet). The zone's DNS is now on Cloudflare (`aida`/`brady.ns.cloudflare.com`), with the Namecheap MX (`eforward1–5`) and SPF records intact; Cloudflare Pages is the host (see "Go live" above). No WordPress.com plan is needed for this path.
 

@@ -30,9 +30,6 @@ export default function Footer() {
                   </Link>
                 </li>
               ))}
-              <li className="flex min-h-11 items-center text-fg-400 md:min-h-0 md:py-1">
-                {footer.statusLabel}: {footer.statusValue}
-              </li>
             </ul>
           </nav>
         </div>

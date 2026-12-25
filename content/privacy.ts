@@ -17,7 +17,7 @@ export const privacyPage = {
   metaTitle: "Privacy policy",
   banner: "Draft for engineering review. Have counsel review before launch.",
   effectiveLabel: "Effective date",
-  effective: "[PLACEHOLDER: effective date]",
+  effective: "December 25, 2026",
   intro:
     "This policy describes what SynaPhoto stores, what it cannot read, and what it never does. It is written in the same plain voice as the app.",
 };
@@ -28,7 +28,7 @@ export const privacySections: PolicySection[] = [
     number: 1,
     title: "Who we are",
     paragraphs: [
-      "SynaPhoto is operated by [PLACEHOLDER: legal entity name and mailing address].",
+      "SynaPhoto is operated by SynaPhoto LLC, 2208 New Hope Drive, Chapel Hill, NC 27514.",
       "For privacy questions, write to privacy@synaphoto.com.",
     ],
   },
@@ -113,8 +113,16 @@ export const privacySections: PolicySection[] = [
     number: 8,
     title: "Retention",
     paragraphs: [
-      "Specific retention periods are an open product question. We will publish specific periods before launch. [PLACEHOLDER: retention periods, to be published before launch]",
       "Some things are not retained at all: OCR text is never part of an upload payload, search text is never uploaded, and prompts and answers exist only as encrypted graph records in your vault.",
+      "Everything else is kept for the shortest period that does the job it needs to do:",
+    ],
+    bullets: [
+      "Account record and ciphertext: kept while your account is active.",
+      "After you delete your account: opaque records are erased immediately, encrypted media is purged within 30 days, and the wrapped keys are destroyed at deletion (crypto-shred). Encrypted backups, where any exist, expire within 90 days.",
+      "Support emails: kept for 24 months.",
+      "Access and upload timestamps, and IP-derived region: kept for 30 days.",
+      "Erasure receipts: kept for 12 months, because they are the proof a deletion happened.",
+      "Waitlist email address: kept until the beta opens or you ask us to remove it.",
     ],
   },
   {
@@ -124,7 +132,7 @@ export const privacySections: PolicySection[] = [
     paragraphs: [
       "Deletion is a two-service transaction: erase the opaque records, enqueue the media erase, confirm it, then destroy the wrapped keys (crypto-shred), and keep an erasure receipt.",
       "Device-side copies follow the device. Deleting the app removes the local slots and the wrapped key copies held on that device.",
-      "To request deletion: [PLACEHOLDER: in-app deletion path].",
+      "To delete your account, open Settings → Account → Delete account in the app.",
     ],
   },
   {
@@ -132,7 +140,7 @@ export const privacySections: PolicySection[] = [
     number: 10,
     title: "Export and portability",
     paragraphs: [
-      "Your photos are yours to export. [PLACEHOLDER: export format and path]",
+      "Your photos are yours to export. In the app, Settings → Export writes a JSON copy of your data.",
     ],
   },
   {
@@ -157,7 +165,7 @@ export const privacySections: PolicySection[] = [
     number: 13,
     title: "Children",
     paragraphs: [
-      "SynaPhoto is not directed at children. [PLACEHOLDER: age threshold]",
+      "SynaPhoto is not directed at children under 13, and we do not knowingly collect personal information from anyone under 13. If you believe a child under 13 has created an account, write to privacy@synaphoto.com and we will delete the account and its data.",
     ],
   },
   {
@@ -167,12 +175,7 @@ export const privacySections: PolicySection[] = [
     paragraphs: ["When this policy changes, the date below changes with it."],
     table: {
       headers: ["Effective date", "Change"],
-      rows: [
-        [
-          "[PLACEHOLDER: effective date]",
-          "Initial draft for engineering review.",
-        ],
-      ],
+      rows: [["December 25, 2026", "Initial version."]],
     },
   },
   {

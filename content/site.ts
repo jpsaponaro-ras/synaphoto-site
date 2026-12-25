@@ -242,7 +242,7 @@ export const faq = {
     },
     {
       q: "Can I get my photos out?",
-      a: "Yes. Your photos are yours to export. [PLACEHOLDER: export format and path]",
+      a: "Yes. Your photos are yours to export. In the app, Settings → Export writes a JSON copy of your data.",
     },
     {
       q: "Do you train models on my photos?",
@@ -274,14 +274,21 @@ export const faq = {
 export const waitlist = {
   label: "Get the app",
   title: "Pre-launch. Building in the open.",
-  body: "There is no App Store or Play listing yet, and this page will not pretend there is. When the beta opens, the link will be here.",
-  placeholders: [
-    { label: "Waitlist signup", value: "[PLACEHOLDER: waitlist signup URL]" },
+  body: "There is no App Store or Play listing yet, and this page will not pretend there is. Join the waitlist and we will write when the beta opens.",
+  form: {
+    label: "Waitlist signup",
+    formId: "frm_yzgcgftj2kr3",
+    scriptSrc: "https://embed.getlaunchlist.com/v1/embed.js",
+  },
+  facts: [
     {
       label: "Store listings",
-      value: "[PLACEHOLDER: App Store and Google Play listing URLs]",
+      value: "Coming soon — App Store and Google Play listings are not live yet.",
     },
-    { label: "Pricing", value: "[PLACEHOLDER: pricing tiers]" },
+    {
+      label: "Pricing",
+      value: "Free up to 20 GB of storage. Beyond 20 GB: $10 per added GB.",
+    },
   ],
   apps: "iOS and Android · bundle id com.synaphoto.mobile · deep links synaphoto://",
 };
@@ -290,12 +297,11 @@ export const footer = {
   descriptor: "Private, end-to-end encrypted photo library for iOS and Android.",
   links: [
     { label: "Privacy", href: "/privacy/" },
+    { label: "Terms", href: "/terms/" },
     { label: "Support", href: "/support/" },
     { label: "Security", href: "/#security" },
   ],
-  statusLabel: "Status",
-  statusValue: "[PLACEHOLDER: status page URL]",
-  legal: "© 2026 [PLACEHOLDER: legal entity name and mailing address]",
+  legal: "© 2026 SynaPhoto LLC · 2208 New Hope Drive, Chapel Hill, NC 27514",
   privacyLine: "No trackers, no cookies, no analytics that see your photos.",
 };
 

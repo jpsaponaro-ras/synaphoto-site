@@ -119,7 +119,12 @@ if (!existsSync(outDir)) {
   process.exit(0);
 }
 
-const pages = ["index.html", "privacy/index.html", "support/index.html"];
+const pages = [
+  "index.html",
+  "privacy/index.html",
+  "terms/index.html",
+  "support/index.html",
+];
 const required = {
   "index.html": [
     "The server stores. The device decides.",
@@ -156,6 +161,13 @@ const required = {
     "Changes",
     "Contact",
   ],
+  "terms/index.html": [
+    "Draft for engineering review. Have counsel review before launch.",
+    "Terms of service",
+    "Who we are and what this is",
+    "Governing law",
+    "Contact",
+  ],
   "support/index.html": [
     "Never send us your photos or your recovery key",
     "Set-up FAQ",
@@ -178,3 +190,16 @@ for (const page of pages) {
     if (!html.includes(needle)) console.log(`    MISSING: ${needle}`);
   }
 }
+
+// 6. No placeholder markers may survive into the built HTML
+console.log("\nBuilt HTML placeholder scan:");
+let builtMarkers = 0;
+for (const page of pages) {
+  const html = readFileSync(join(outDir, page), "utf8");
+  const found = html.match(/\[PLACEHOLDER:[^\]]+\]/g) || [];
+  if (found.length) {
+    builtMarkers += found.length;
+    console.log(`  ${page}: ${found.length} marker(s): ${[...new Set(found)].join(", ")}`);
+  }
+}
+console.log(`  markers in built HTML: ${builtMarkers}`);
