@@ -12,7 +12,8 @@ export const meta = {
   title: "SynaPhoto — private, end-to-end encrypted photo library",
   description:
     "Photos encrypted on your device, a server that can't read them, and a memory library you can ask in words. For iOS and Android.",
-  ogAlt: "SynaPhoto — your photos, encrypted on your device. Yours to ask.",
+  ogAlt:
+    "SynaPhoto — your photos, encrypted on your device. A private memory palace. Yours to ask.",
 };
 
 export const nav = {

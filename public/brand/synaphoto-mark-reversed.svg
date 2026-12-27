@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <!-- Background: the rounded tile in ink -->
+  <rect width="256" height="256" rx="48" fill="#18181B"/>
+
+  <!-- Keyhole Archway: the mark's ink art, reversed to paper -->
+  <path
+    d="M 80 198
+       L 80 112
+       A 48 48 0 0 1 176 112
+       L 176 198
+       L 137 198
+       L 134 182
+       A 11 11 0 1 0 122 182
+       L 119 198
+       Z"
+    stroke="#F5F2EB"
+    stroke-width="6.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Outer Heart Ripple -->
+  <path
+    d="M 128 148
+       C 128 148 102 131 102 114
+       C 102 105.5 108.5 99 116.5 99
+       C 121.5 99 125.8 101.6 128 105.6
+       C 130.2 101.6 134.5 99 139.5 99
+       C 147.5 99 154 105.5 154 114
+       C 154 131 128 148 128 148
+       Z"
+    stroke="#C86D51"
+    stroke-width="5.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Inner Heart Ripple -->
+  <path
+    d="M 128 134
+       C 128 134 114 124.5 114 115
+       C 114 110.5 117.5 107 121.8 107
+       C 124.5 107 126.8 108.4 128 110.6
+       C 129.2 108.4 131.5 107 134.2 107
+       C 138.5 107 142 110.5 142 115
+       C 142 124.5 128 134 128 134
+       Z"
+    stroke="#C86D51"
+    stroke-width="5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

@@ -10,14 +10,10 @@ export default function Nav() {
   return (
     <header className="sticky top-0 z-40 border-b border-ink-700 bg-ink-900/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-        <Link
-          href="/"
-          aria-label="SynaPhoto home"
-          className="inline-flex items-center rounded-button bg-brand-paper px-3 py-2"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element -- static outlined SVG lockup (640x160, 4:1); no optimizer needed */}
+        <Link href="/" aria-label="SynaPhoto home" className="inline-flex items-center">
+          {/* eslint-disable-next-line @next/next/no-img-element -- static outlined SVG lockup, reversed for the dark header (640x160, 4:1); no optimizer needed */}
           <img
-            src="/brand/synaphoto-lockup-trademark.svg"
+            src="/brand/synaphoto-lockup-trademark-reversed.svg"
             alt="SynaPhoto"
             width={640}
             height={160}

@@ -232,10 +232,15 @@ const brandFiles = [
   "brand/favicon-48.png",
   "brand/synaphoto-icon-1024.png",
   "brand/synaphoto-lockup-trademark.svg",
+  "brand/synaphoto-lockup-trademark-reversed.svg",
   "brand/synaphoto-lockup.svg",
+  "brand/synaphoto-lockup-reversed.svg",
   "brand/synaphoto-mark-trademark.svg",
   "brand/synaphoto-mark.svg",
+  "brand/synaphoto-mark-reversed.svg",
   "brand/synaphoto-icon.svg",
+  "og-image.svg",
+  "og-image.png",
 ];
 for (const rel of brandFiles) {
   if (!existsSync(join(outDir, rel))) {
@@ -247,7 +252,7 @@ const brandNeedles = [
   '<link rel="icon" href="/favicon.svg" type="image/svg+xml"',
   '<link rel="icon" href="/brand/favicon-48.png" type="image/png" sizes="48x48"',
   '<link rel="apple-touch-icon" href="/brand/synaphoto-icon-1024.png"',
-  'src="/brand/synaphoto-lockup-trademark.svg"',
+  'src="/brand/synaphoto-lockup-trademark-reversed.svg"',
   "SynaPhoto™ is a trademark of SynaPhoto LLC.",
 ];
 for (const page of pages) {
@@ -256,6 +261,40 @@ for (const page of pages) {
   if (missing.length) {
     brandBad += missing.length;
     for (const n of missing) console.log(`  ${page} MISSING: ${n}`);
+  }
+}
+// The dark header takes the reversed lockup straight on it: no paper chip, and
+// never the ink lockup (it is exported for other uses, not the header).
+const brandAbsent = ["bg-brand-paper", 'src="/brand/synaphoto-lockup-trademark.svg"'];
+for (const page of pages) {
+  const html = readFileSync(join(outDir, page), "utf8");
+  const found = brandAbsent.filter((n) => html.includes(n));
+  if (found.length) {
+    brandBad += found.length;
+    for (const n of found) console.log(`  ${page} SHOULD NOT CONTAIN: ${n}`);
+  }
+}
+// The OG card is the brand kit's 1200 x 630 card (synaphoto-og-card.svg): paper
+// ground, outlined type - no live <text>, no font reference.
+const ogCard = existsSync(join(outDir, "og-image.svg"))
+  ? readFileSync(join(outDir, "og-image.svg"), "utf8")
+  : "";
+if (!ogCard.includes('viewBox="0 0 1200 630"')) {
+  brandBad++;
+  console.log("  og-image.svg: not the 1200 x 630 card");
+}
+if (/<text\b/.test(ogCard)) {
+  brandBad++;
+  console.log("  og-image.svg: carries live <text> (the card's runs must be outlined)");
+}
+if (!ogCard.includes('fill="#F5F2EB"')) {
+  brandBad++;
+  console.log("  og-image.svg: missing the paper ground");
+}
+for (const id of ["wordmark", "tagline-1", "tagline-2", "footer"]) {
+  if (!ogCard.includes(`id="${id}"`)) {
+    brandBad++;
+    console.log(`  og-image.svg: missing the outlined run id="${id}"`);
   }
 }
 const brandTokens = {
