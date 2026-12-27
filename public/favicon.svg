@@ -1,6 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SynaPhoto">
-  <rect width="64" height="64" rx="14" fill="#0b1220"/>
-  <rect x="14" y="14" width="36" height="36" rx="9" fill="#111c2e" stroke="#1e293b" stroke-width="2"/>
-  <circle cx="32" cy="32" r="9" fill="none" stroke="#7dd3fc" stroke-width="3"/>
-  <circle cx="32" cy="32" r="2.5" fill="#1d4ed8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none">
+  <rect width="32" height="32" rx="7" fill="#F5F2EB"/>
+  <!-- Bold Keyhole Archway: same geometry as the supplied favicon -->
+  <path
+    d="M 7.5 26.5
+       L 7.5 13.5
+       A 8.5 8.5 0 0 1 24.5 13.5
+       L 24.5 26.5
+       L 18 26.5
+       L 17.3 23.5
+       A 2.2 2.2 0 1 0 14.7 23.5
+       L 14 26.5
+       Z"
+    stroke="#18181B"
+    stroke-width="2.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Heart ring: lifted 1.4 px and scaled to 0.86 about (16, 13) so its
+       bottom stroke (y 17.5) clears the keyhole bulb's outer edge (y 18.4);
+       as supplied the ring's bottom (y 19.7) crosses the bulb and the two
+       fuse into one shape at 32 px. The inner core is dropped at this size:
+       two rings plus the arch is more than 32 px of ink can carry. -->
+  <path
+    d="M 16 18.8
+       C 16 18.8 11.2 15.6 11.2 12.6
+       C 11.2 11.1 12.4 9.9 13.9 9.9
+       C 14.8 9.9 15.6 10.4 16 11.1
+       C 16.4 10.4 17.2 9.9 18.1 9.9
+       C 19.6 9.9 20.8 11.1 20.8 12.6
+       C 20.8 15.6 16 18.8 16 18.8
+       Z"
+    transform="translate(0 -1.4) translate(16 13) scale(0.86) translate(-16 -13)"
+    stroke="#C86D51"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
 </svg>

@@ -34,9 +34,10 @@ export default function Footer() {
           </nav>
         </div>
 
-        <p className="mt-10 border-t border-ink-700 pt-6 text-xs text-fg-400">
-          {footer.legal}
-        </p>
+        <div className="mt-10 border-t border-ink-700 pt-6">
+          <p className="text-xs text-fg-400">{footer.legal}</p>
+          <p className="mt-1 text-xs text-fg-400">{footer.trademark}</p>
+        </div>
       </div>
     </footer>
   );

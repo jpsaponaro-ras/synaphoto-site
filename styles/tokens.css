@@ -26,6 +26,15 @@
 
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
+
+  /*
+   * Brand-mark palette (docs/brand/web-kit.md §4). The logo SVGs carry these
+   * hexes as outlines and cannot be recoloured; the header's paper chip is the
+   * only element that uses --sp-paper as a surface.
+   */
+  --sp-paper: #F5F2EB; /* the icon's ground, the favicon's tile, the header chip */
+  --sp-ink: #18181B; /* archway, wordmark, ® */
+  --sp-clay: #C86D51; /* the heart rings */
 }
 
 /*

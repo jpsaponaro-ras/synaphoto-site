@@ -13,7 +13,13 @@ export const metadata: Metadata = {
   },
   description: meta.description,
   applicationName: meta.siteName,
-  icons: { icon: "/favicon.svg" },
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/brand/favicon-48.png", type: "image/png", sizes: "48x48" },
+    ],
+    apple: "/brand/synaphoto-icon-1024.png",
+  },
   robots: { index: true, follow: true },
   openGraph: {
     type: "website",

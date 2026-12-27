@@ -33,6 +33,12 @@ const config: Config = {
           400: "var(--bad-400)",
           300: "var(--bad-300)",
         },
+        // Brand-mark palette — logo artwork and the header's paper chip only.
+        brand: {
+          paper: "var(--sp-paper)",
+          ink: "var(--sp-ink)",
+          clay: "var(--sp-clay)",
+        },
       },
       fontFamily: {
         sans: ["var(--font-sans)"],

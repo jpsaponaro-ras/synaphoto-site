@@ -12,9 +12,18 @@ export default function Nav() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
         <Link
           href="/"
-          className="text-[17px] font-bold tracking-tight text-fg-100"
+          aria-label="SynaPhoto home"
+          className="inline-flex items-center rounded-button bg-brand-paper px-3 py-2"
         >
-          SynaPhoto
+          {/* eslint-disable-next-line @next/next/no-img-element -- static outlined SVG lockup (640x160, 4:1); no optimizer needed */}
+          <img
+            src="/brand/synaphoto-lockup-trademark.svg"
+            alt="SynaPhoto"
+            width={640}
+            height={160}
+            decoding="async"
+            className="block h-10 w-auto"
+          />
         </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">

@@ -140,7 +140,7 @@ Typography: system font stack (`--font-sans`), no webfont, no `@font-face`, no G
 
 ```
 app/
-  layout.tsx                  metadata, OG/Twitter (og-image.png), skip link, Nav + Footer
+  layout.tsx                  metadata, OG/Twitter (og-image.png), icon links (favicon.svg, 48 px PNG, apple-touch-icon), skip link, Nav + Footer
   globals.css                 Tailwind layers + base/component styles
   not-found.tsx               404 in brand voice
   (marketing)/page.tsx        landing page
@@ -148,8 +148,8 @@ app/
   (legal)/terms/page.tsx      terms of service (PolicyArticle + content/terms.ts)
   (legal)/support/page.tsx    support
 components/
-  Nav.tsx (client)            header + mobile menu (aria-expanded / aria-controls)
-  Footer.tsx                  links: Privacy, Terms, Support, Security; entity + address line
+  Nav.tsx (client)            header — brand lockup on the paper chip (40 px) — + mobile menu (aria-expanded / aria-controls)
+  Footer.tsx                  links: Privacy, Terms, Support, Security; entity + address line; trademark notice
   Section.tsx                 section shell (kicker label, h2, lead)
   Card.tsx  Pill.tsx
   Accordion.tsx (client)      buttons with aria-expanded, aria-controls, hidden panels
@@ -166,8 +166,8 @@ content/
   privacy.ts                  15 policy sections (typed)
   terms.ts                    13 terms sections (same PolicySection type as privacy.ts)
   support.ts                  support sections and accordions
-styles/tokens.css             the palette (single source of truth)
-public/                       favicon.svg, og-image.svg, og-image.png (1200×630), robots.txt, sitemap.xml, _headers (Cloudflare Pages: /_next/static/* -> Cache-Control: public, max-age=31536000, immutable)
+styles/tokens.css             the palette (single source of truth), incl. the brand-mark --sp-paper/--sp-ink/--sp-clay tokens
+public/                       favicon.svg (brand kit's simple 32 px art), og-image.svg, og-image.png (1200×630), robots.txt, sitemap.xml, _headers (Cloudflare Pages: /_next/static/* -> Cache-Control: public, max-age=31536000, immutable), brand/ (synaphoto lockup + mark SVGs, icon SVG, synaphoto-icon-1024.png, favicon-48.png — copied verbatim from the brand kit)
 scripts/check.mjs             acceptance checker (word counts, tokens, banned strings, built-HTML checks)
 scripts/og-image.mjs          rasterises og-image.svg → og-image.png with sharp (npm run og-image)
 LEGAL-REVIEW.md               counsel review packet for /privacy/ and /terms/ (verbatim text, claims, measured facts, 28 open questions); repo root, not deployed
@@ -212,6 +212,7 @@ Decisions recorded with the values:
 - **OG image is PNG** (`public/og-image.png`, 1200×630) rasterised from the SVG source `public/og-image.svg` by `npm run og-image` (`scripts/og-image.mjs`, `sharp` devDependency); OG/Twitter metadata point at the PNG because social platforms prefer it.
 - **Legal pages share one shell** (`components/PolicyArticle.tsx`): `/privacy/` and `/terms/` differ only in their content files (`content/privacy.ts`, `content/terms.ts`), so layout and styling stay identical.
 - **Counsel review packet is `LEGAL-REVIEW.md`** at the repo root (not deployed, not in `out/`): verbatim text of `/privacy/` and `/terms/`, the site claims they rely on, the 2026-12-25 measurements behind them (no third-party scripts, no cookies, RUM beacon off), and 28 open questions — processors/LaunchList gap (§2 omits the waitlist email, §11 says AWS us-east-2 only), retention enforcement, the pre-launch deletion path, privacy-rights regimes, face data and biometric statutes, §5 external model calls, security reporting vs acceptable use, pricing unit, liability/disclaimers/boilerplate, notices and entity address. The engineering-review banner stays on both pages until counsel answers; removing it means deleting `banner:` from both content files and the two banner strings in `scripts/check.mjs` (lines 159, 167).
+- **Brand kit applied (2026-12-25)** — the synaphoto logo kit's `docs/brand/web-kit.md` (in the app repository) was followed as written. Artwork copied byte-for-byte into `public/brand/`: `synaphoto-lockup-trademark.svg` (header), `synaphoto-lockup.svg`, `synaphoto-mark-trademark.svg`, `synaphoto-mark.svg`, `synaphoto-icon.svg`, `synaphoto-icon-1024.png` (from the app repo's `frontend/assets/icon.png`, opaque square → `apple-touch-icon`), `favicon-48.png` (from `frontend/assets/favicon.png`); `synaphoto-favicon-simple.svg` → `public/favicon.svg` (replaces the earlier favicon). The SVGs declare the proper `xmlns` and carry outlined wordmark/`™`/`®` paths — no live text, no font, no recolouring. Header (`components/Nav.tsx`): the text link became `<Link aria-label="SynaPhoto home">` wrapping `synaphoto-lockup-trademark.svg` at 40 px (`h-10 w-auto`, real box 640×160 = 4:1). The header is dark (`bg-ink-900/95`) and no reversed artwork exists, so the lockup sits on the kit's paper chip (`bg-brand-paper px-3 py-2 rounded-button` = `#F5F2EB`, 8×12 padding, 10 px radius — §4). `app/layout.tsx` metadata emits the three `<link>` tags from §2 (SVG icon, 48 px PNG, apple-touch-icon). Footer adds `SynaPhoto™ is a trademark of SynaPhoto LLC.` (`footer.trademark`, `content/site.ts`) — the kit's `[owner]` filled with the entity already named in `footer.legal`; `™` per §5, `®` only once a registration issues. `--sp-paper`, `--sp-ink`, `--sp-clay` were added to `styles/tokens.css` and mapped in `tailwind.config.ts` (`brand.*`) because hex values live only in the token file. Zero runtime cost added: static SVG files, no script, no webfont, no third-party request. `scripts/check.mjs` §8 (appended at the end — the banner lines 159/167 are unchanged) now asserts the three icon links, the header lockup, the notice, the exported files and the `--sp-*` tokens.
 - **Waitlist links out to LaunchList** (`components/WaitlistLink.tsx`, a plain `<a>` to `https://synaphoto.launchlist.page/`) instead of embedding a third-party script, so `/` loads no third-party code at all (with zone-level Cloudflare Web Analytics off — see the deployment record); the "Get the app" cards sit in a 2-column grid under the button.
 - **Hero H1** is 28px on mobile and 54px on desktop, per §6.
 - **This project supersedes the earlier WordPress kit** at `../synaphoto-wordpress/` (content drafts + the WordPress.com DNS sheet). The zone's DNS is now on Cloudflare (`aida`/`brady.ns.cloudflare.com`), with the Namecheap MX (`eforward1–5`) and SPF records intact; Cloudflare Pages is the host (see "Go live" above). No WordPress.com plan is needed for this path.

@@ -303,6 +303,7 @@ export const footer = {
     { label: "Security", href: "/#security" },
   ],
   legal: "© 2026 SynaPhoto LLC · 2208 New Hope Drive, Chapel Hill, NC 27514",
+  trademark: "SynaPhoto™ is a trademark of SynaPhoto LLC.",
   privacyLine: "No trackers, no cookies, no analytics that see your photos.",
 };
 

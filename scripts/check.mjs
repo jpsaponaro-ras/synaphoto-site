@@ -222,3 +222,53 @@ for (const page of pages) {
   }
 }
 console.log(`  third-party script/style tags: ${thirdPartyTags}`);
+
+// 8. Brand kit (docs/brand/web-kit.md): icon links, header lockup, trademark
+// notice in every built page, the exported artwork, and the --sp-* tokens.
+console.log("\nBrand kit checks:");
+let brandBad = 0;
+const brandFiles = [
+  "favicon.svg",
+  "brand/favicon-48.png",
+  "brand/synaphoto-icon-1024.png",
+  "brand/synaphoto-lockup-trademark.svg",
+  "brand/synaphoto-lockup.svg",
+  "brand/synaphoto-mark-trademark.svg",
+  "brand/synaphoto-mark.svg",
+  "brand/synaphoto-icon.svg",
+];
+for (const rel of brandFiles) {
+  if (!existsSync(join(outDir, rel))) {
+    brandBad++;
+    console.log(`  MISSING in out/: ${rel}`);
+  }
+}
+const brandNeedles = [
+  '<link rel="icon" href="/favicon.svg" type="image/svg+xml"',
+  '<link rel="icon" href="/brand/favicon-48.png" type="image/png" sizes="48x48"',
+  '<link rel="apple-touch-icon" href="/brand/synaphoto-icon-1024.png"',
+  'src="/brand/synaphoto-lockup-trademark.svg"',
+  "SynaPhoto™ is a trademark of SynaPhoto LLC.",
+];
+for (const page of pages) {
+  const html = readFileSync(join(outDir, page), "utf8");
+  const missing = brandNeedles.filter((n) => !html.includes(n));
+  if (missing.length) {
+    brandBad += missing.length;
+    for (const n of missing) console.log(`  ${page} MISSING: ${n}`);
+  }
+}
+const brandTokens = {
+  "--sp-paper": "#f5f2eb",
+  "--sp-ink": "#18181b",
+  "--sp-clay": "#c86d51",
+};
+for (const [name, hex] of Object.entries(brandTokens)) {
+  const found = tokens.match(new RegExp(`${name}:\\s*([^;]+);`));
+  const value = found ? found[1].trim().toLowerCase() : "(missing)";
+  if (value !== hex) {
+    brandBad++;
+    console.log(`  MISMATCH ${name}: expected ${hex}, found ${value}`);
+  }
+}
+console.log(`  problems: ${brandBad}`);
