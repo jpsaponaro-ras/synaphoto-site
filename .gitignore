@@ -12,3 +12,12 @@ next-env.d.ts
 # misc
 .DS_Store
 .env*.local
+
+# Secrets, Logs & Archives
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+*.zip
